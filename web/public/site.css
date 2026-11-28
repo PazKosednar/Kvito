@@ -687,12 +687,14 @@ html:not(.dark) .hero-visual::before {
   aspect-ratio: 5 / 4;
   padding: 24px 24px 0;
 }
-/* Small cards: zoom in past the app's side margins so the screen stays readable. */
+/* Small cards: zoom in past the app's empty side margins so the screen stays readable, without cutting
+   its content. Screenshots are 1500 px wide with content at x 130–1370; show x 105–1395 (1290 px):
+   width 1500/1290 = 116.3 %, shift 105/1290 = 8.14 %. */
 .show-grid .show-shot img {
-  width: 128%;
+  width: 116.3%;
   max-width: none;
   height: auto;
-  margin-left: -11%;
+  margin-left: -8.14%;
 }
 .show-caption {
   display: flex;
