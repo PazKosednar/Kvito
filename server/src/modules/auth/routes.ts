@@ -1,7 +1,7 @@
 import { Router, type CookieOptions, type Request, type RequestHandler, type Response } from "express";
 import { env, isProd } from "../../config/env.js";
 import { audit } from "../../lib/audit.js";
-import { forbidden, unauthorized } from "../../lib/errors.js";
+import { forbidden } from "../../lib/errors.js";
 import type { z } from "zod";
 import { authUserId, requireAuth } from "../../middleware/auth.js";
 import { validateBody } from "../../middleware/validate.js";
@@ -100,7 +100,12 @@ export function authRouter(deps: { emailSender: EmailSender }): Router {
 
   router.post("/refresh", requireTrustedOrigin, async (req, res) => {
     const token: unknown = req.cookies?.[REFRESH_COOKIE];
-    if (typeof token !== "string" || !token) throw unauthorized("REFRESH_MISSING");
+    // No cookie = simply not signed in (every anonymous page load asks): 204 without a body, no session, no error.
+    // A cookie that is invalid, expired or already rotated still gets 401 below.
+    if (typeof token !== "string" || !token) {
+      res.status(204).end();
+      return;
+    }
     try {
       const tokens = await rotateSession(token, clientMeta(req));
       res.cookie(REFRESH_COOKIE, tokens.refreshToken, cookieOptions(tokens.refreshExpiresAt));

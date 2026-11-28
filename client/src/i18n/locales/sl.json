@@ -1,8 +1,8 @@
 {
   "app": {
     "name": "Kvito",
-    "headline": "Preprosto upravljanje\nnajemov.",
-    "lead": "Najemnina, položnice in sporočila med najemodajalcem in najemnikom na enem mestu."
+    "headline": "Nepremičnine in najemi.\nNa enem mestu.",
+    "lead": "Pregled nad nepremičninami, najemninami in stroški. Najemnik je zraven in plača z UPN QR v svoji banki."
   },
   "slip": {
     "title": "Najemnina",
@@ -88,7 +88,16 @@
     "resendIn": "Novo kodo lahko zahtevaš čez {{seconds}} s",
     "codeResent": "Poslali smo novo kodo.",
     "devHint": "Razvoj: e-pošta se ne pošilja. Kodo najdeš v terminalu strežnika, v zadnjem bloku »E-mail za {{email}}«.",
-    "acceptTerms": "Strinjam se s <terms>pogoji uporabe</terms> in <privacy>politiko zasebnosti</privacy>."
+    "acceptTerms": "Strinjam se s <terms>pogoji uporabe</terms> in <privacy>politiko zasebnosti</privacy>.",
+    "errors": {
+      "nameRequired": "Vpiši ime in priimek.",
+      "emailRequired": "Vpiši e-naslov.",
+      "emailInvalid": "E-naslov ni pravilen. Primer: ime@primer.si",
+      "codeInvalid": "Vpiši {{length}}-mestno kodo iz e-pošte.",
+      "passwordRequired": "Vpiši geslo.",
+      "passwordShort": "Geslo naj ima vsaj {{min}} znakov.",
+      "termsRequired": "Za nov račun potrdi pogoje uporabe in politiko zasebnosti."
+    }
   },
   "onboarding": {
     "title": "Kaj te pripelje v Kvito?",
@@ -1962,5 +1971,56 @@
     "occupied_other": "oddano {{count}} / {{total}} mesecev",
     "unassigned": "Stroški nepremičnin brez enot",
     "method": "Prihodki so potrjena plačila najemnin in drugih obveznosti v letu (brez varščin in akontacij stroškov, ki jih plačaš naprej dobaviteljem). Stroški so tvoji vpisani stroški iz Davkov in stroškov; strošek za celo nepremičnino se razdeli enakomerno med njene enote. Pregled je informativen in ni računovodski izkaz."
+  },
+  "titles": {
+    "login": "Prijava",
+    "register": "Registracija",
+    "forgot": "Novo geslo",
+    "verify": "Potrdi e-naslov",
+    "invite": "Povabilo",
+    "reference": "Najemniški življenjepis",
+    "terms": "Pogoji uporabe",
+    "privacy": "Politika zasebnosti",
+    "upnTest": "UPN QR test",
+    "onboarding": "Dobrodošlica",
+    "home": "Pregled",
+    "notifications": "Obvestila",
+    "privacySettings": "Zasebnost in podatki",
+    "password": "Sprememba gesla",
+    "annual": "Letni povzetek",
+    "taxes": "Davki",
+    "billing": "Naročnina",
+    "calendar": "Koledar",
+    "profitability": "Donosnost",
+    "expenseNew": "Nov strošek",
+    "expense": "Strošek",
+    "history": "Moj najemniški življenjepis",
+    "bankImport": "Bančni izpisek",
+    "payments": "Plačila",
+    "propertyNew": "Nova nepremičnina",
+    "property": "Nepremičnina",
+    "propertyEdit": "Uredi nepremičnino",
+    "unit": "Enota",
+    "unitEdit": "Uredi enoto",
+    "tenancyNew": "Nov najem",
+    "tenancyEdit": "Uredi najem",
+    "tenancyInvite": "Povabi najemnika",
+    "charges": "Obveznosti",
+    "chargeNew": "Nova obveznost",
+    "charge": "Obveznost",
+    "messages": "Sporočila",
+    "contract": "Pogodba",
+    "depositReturn": "Vračilo varščine",
+    "settlement": "Obračun stroškov",
+    "costs": "Stroški",
+    "issues": "Okvare",
+    "issueNew": "Nova okvara",
+    "issue": "Okvara",
+    "meters": "Števci",
+    "documents": "Dokumenti",
+    "handover": "Primopredaja",
+    "handoverCompare": "Primerjava primopredaj",
+    "tenancyDetails": "Podatki najema",
+    "notFound": "Stran ne obstaja"
   }
 }

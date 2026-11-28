@@ -138,6 +138,14 @@ describe.skipIf(!hasDb)("auth flow (smoke)", () => {
     await request(app).post("/api/auth/refresh").set("Cookie", rotated).expect(401);
   });
 
+  it("answers 204 without a body when there is no refresh cookie, 401 for a bad one", async () => {
+    const none = await request(app).post("/api/auth/refresh").expect(204);
+    expect(none.text).toBe("");
+    expect(none.headers["set-cookie"]).toBeUndefined();
+    const bad = await request(app).post("/api/auth/refresh").set("Cookie", "kvita_rt=not-a-real-token").expect(401);
+    expect(bad.body.error.code).toBeTypeOf("string");
+  });
+
   it("rejects refresh from a foreign origin", async () => {
     await request(app)
       .post("/api/auth/refresh")

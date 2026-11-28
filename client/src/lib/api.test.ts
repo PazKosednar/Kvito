@@ -49,6 +49,12 @@ describe("api client", () => {
     expect(useAuthStore.getState().status).toBe("anonymous");
   });
 
+  it("treats 204 from refresh (no cookie) as not signed in", async () => {
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }));
+    await expect(refreshAccessToken()).resolves.toBeNull();
+    expect(useAuthStore.getState().accessToken).toBe("old");
+  });
+
   it("keeps the session when the server is unreachable during refresh", async () => {
     fetchMock
       .mockResolvedValueOnce(json(401, { error: { code: "TOKEN_INVALID" } }))

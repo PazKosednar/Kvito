@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { emailError, firstInvalid, validateAuth, type AuthErrors, type AuthField } from "@/lib/authValidation";
 import { ApiError } from "@/types/api";
 import { useAuth } from "./useAuth";
 import { useErrorMessage } from "./useErrorMessage";
@@ -15,11 +16,11 @@ export const CODE_LENGTH = 6;
 /** Seconds before another code can be requested. */
 const RESEND_COOLDOWN_S = 30;
 
-export function useLoginFlow(onSuccess: () => void) {
+export function useLoginFlow(onSuccess: () => void, initialMode: AuthMode = "login") {
   const auth = useAuth();
   const toMessage = useErrorMessage();
 
-  const [mode, setModeState] = useState<AuthMode>("login");
+  const [mode, setModeState] = useState<AuthMode>(initialMode);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -29,6 +30,8 @@ export function useLoginFlow(onSuccess: () => void) {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [cooldown, setCooldown] = useState(0);
+  /** Per-field errors, shown after "submit" (and for the e-mail also on blur). */
+  const [fieldErrors, setFieldErrors] = useState<AuthErrors>({});
   const busy = useRef(false);
 
   useEffect(() => {
@@ -41,23 +44,20 @@ export function useLoginFlow(onSuccess: () => void) {
     setModeState(m);
     setError(null);
     setNotice(null);
+    setFieldErrors({});
     setPassword("");
     setCode("");
   }, []);
 
+  /** Typing in a field clears its error; the full check runs again on submit. */
+  const clearFieldError = useCallback((field: AuthField) => setFieldErrors((errs) => (errs[field] ? { ...errs, [field]: undefined } : errs)), []);
+
   const needsNewPassword = mode === "register" || mode === "reset";
   const tooShort = needsNewPassword && password.length > 0 && password.length < PASSWORD_MIN;
   const e = email.trim();
-  const canSubmit =
-    mode === "login"
-      ? !!e && !!password
-      : mode === "register"
-        ? !!name.trim() && !!e && password.length >= PASSWORD_MIN && acceptTerms
-        : mode === "verify"
-          ? code.length === CODE_LENGTH && !!password
-          : mode === "forgot"
-            ? !!e
-            : code.length === CODE_LENGTH && password.length >= PASSWORD_MIN;
+  const values = { name, email, password, code, acceptTerms };
+  const errors = validateAuth(mode, values, { passwordMin: PASSWORD_MIN, codeLength: CODE_LENGTH });
+  const canSubmit = !firstInvalid(errors);
 
   const run = useCallback(
     async (fn: () => Promise<void>) => {
@@ -84,10 +84,18 @@ export function useLoginFlow(onSuccess: () => void) {
     [auth, e, toMessage],
   );
 
-  const submit = useCallback(
-    () =>
-      run(async () => {
-        if (!canSubmit) return;
+  /**
+   * Checks the fields first: with mistakes nothing is sent, the errors are shown under the fields and
+   * the first wrong field is returned (the form moves the focus there).
+   */
+  const submit = useCallback(async (): Promise<AuthField | undefined> => {
+    setFieldErrors(errors);
+    const invalid = firstInvalid(errors);
+    if (invalid) {
+      setError(null);
+      return invalid;
+    }
+    await run(async () => {
         switch (mode) {
           case "login":
             await auth.login(e, password);
@@ -112,9 +120,16 @@ export function useLoginFlow(onSuccess: () => void) {
             await auth.resetPassword(e, code, password);
             return onSuccess();
         }
-      }),
-    [run, canSubmit, mode, auth, e, password, name, code, onSuccess],
-  );
+      });
+    return undefined;
+  }, [errors, run, mode, auth, e, password, name, code, onSuccess]);
+
+  /** Leaving the e-mail field: say right away if it is not a valid address (an empty field waits for submit). */
+  const blurEmail = useCallback(() => {
+    if (!email.trim()) return;
+    const err = emailError(email);
+    setFieldErrors((errs) => ({ ...errs, email: err }));
+  }, [email]);
 
   const resend = useCallback(
     () =>
@@ -133,15 +148,32 @@ export function useLoginFlow(onSuccess: () => void) {
     mode,
     setMode,
     name,
-    setName,
+    setName: (v: string) => {
+      setName(v);
+      clearFieldError("name");
+    },
     email,
-    setEmail,
+    setEmail: (v: string) => {
+      setEmail(v);
+      clearFieldError("email");
+    },
+    blurEmail,
     password,
-    setPassword,
+    setPassword: (v: string) => {
+      setPassword(v);
+      clearFieldError("password");
+    },
     code,
-    setCode: (v: string) => setCode(v.replace(/\D/g, "").slice(0, CODE_LENGTH)),
+    setCode: (v: string) => {
+      setCode(v.replace(/\D/g, "").slice(0, CODE_LENGTH));
+      clearFieldError("code");
+    },
     acceptTerms,
-    setAcceptTerms,
+    setAcceptTerms: (v: boolean) => {
+      setAcceptTerms(v);
+      clearFieldError("terms");
+    },
+    fieldErrors,
     pending,
     error,
     notice,

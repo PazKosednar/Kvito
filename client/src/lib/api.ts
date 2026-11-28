@@ -31,7 +31,8 @@ export function refreshAccessToken(): Promise<string | null> {
       } catch {
         throw new ApiError(0, "NETWORK");
       }
-      if (res.status === 401 || res.status === 403) return null;
+      // 204: no refresh cookie (never signed in here); 401/403: the cookie is invalid or expired.
+      if (res.status === 204 || res.status === 401 || res.status === 403) return null;
       if (!res.ok) throw new ApiError(res.status, "NETWORK");
       const { accessToken } = (await res.json()) as { accessToken: string };
       useAuthStore.getState().setAccessToken(accessToken);

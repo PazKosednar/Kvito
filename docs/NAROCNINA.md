@@ -34,7 +34,7 @@ Vse cene so končne cene za uporabnika. `TODO(preveri)`: obračun DDV je odvisen
 
 ## 3. Pretvorba (od brezplačnega do plačljivega)
 
-1. Registracija brez kartice → ena enota brezplačno, vse funkcije.
+1. Registracija brez kartice → ena enota brezplačno, vse funkcije razen AI pomočnika (glej 1.3).
 2. Ko najemodajalec doda **drugo enoto**, mu Kvito ponudi **30 dni paketa Plus brezplačno, brez kartice**. Po 30 dneh izbere paket ali obdrži eno enoto (ostale samo za branje).
 3. Opomnik 7 dni in 1 dan pred koncem preizkusa (obvestilo v aplikaciji in e-pošta).
 4. Ob letnem plačilu jasno pokaži prihranek (»2 meseca gratis«). Letno plačilo je privzeto izbrano na strani za plačilo (glej 6 – nižji delež provizije).

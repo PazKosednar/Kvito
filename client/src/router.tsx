@@ -42,77 +42,86 @@ import { TenancyDetailsTab } from "@/features/tenancies/TenancyDetailsTab";
 import { TenancyFormPage } from "@/features/tenancies/TenancyFormPage";
 import { TenancyLayout } from "@/features/tenancies/TenancyLayout";
 import { AppShell } from "@/layout/AppShell";
+import { RouteTitle } from "@/layout/RouteTitle";
 import { HomePage } from "@/pages/HomePage";
 import { LegalPage } from "@/pages/LegalPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 import { OnboardingPage } from "@/pages/OnboardingPage";
 
 export const router = createBrowserRouter([
-  { path: ROUTES.login, element: <LoginPage /> },
-  // Public: an invitation link must work before signing in.
-  { path: "/povabilo/:token", element: <AcceptInvitePage /> },
-  // Public: a tenant's shared renting history.
-  { path: "/referenca/:token", element: <ReferencePage /> },
-  // Public legal texts (linked from sign-up).
-  { path: ROUTES.terms, element: <LegalPage doc="terms" /> },
-  { path: ROUTES.privacyPolicy, element: <LegalPage doc="privacy" /> },
-  // Manual UPN QR test page: development only (the samples API is closed in production too).
-  ...(import.meta.env.DEV ? [{ path: "/upn-test", element: <UpnTestPage /> }] : []),
   {
-    element: <ProtectedRoute />,
+    // Root: sets the tab title from the route `handle` (see RouteTitle).
+    element: <RouteTitle />,
     children: [
-      { path: ROUTES.onboarding, element: <OnboardingPage /> },
+      // Sign in and sign up: the same page, the tab follows the address (and the title follows the form).
+      { path: ROUTES.login, element: <LoginPage /> },
+      { path: ROUTES.register, element: <LoginPage /> },
+      // Public: an invitation link must work before signing in.
+      { path: "/povabilo/:token", element: <AcceptInvitePage />, handle: { title: "invite" } },
+      // Public: a tenant's shared renting history.
+      { path: "/referenca/:token", element: <ReferencePage />, handle: { title: "reference" } },
+      // Public legal texts (linked from sign-up).
+      { path: ROUTES.terms, element: <LegalPage doc="terms" />, handle: { title: "terms" } },
+      { path: ROUTES.privacyPolicy, element: <LegalPage doc="privacy" />, handle: { title: "privacy" } },
+      // Manual UPN QR test page: development only (the samples API is closed in production too).
+      ...(import.meta.env.DEV ? [{ path: "/upn-test", element: <UpnTestPage />, handle: { title: "upnTest" } }] : []),
       {
-        element: <AppShell />,
+        element: <ProtectedRoute />,
         children: [
-          { index: true, element: <HomePage /> },
-          { path: "obvestila", element: <NotificationsPage /> },
-          { path: "zasebnost", element: <PrivacyPage /> },
-          { path: "geslo", element: <ChangePasswordPage /> },
-          { path: "letni-povzetek", element: <AnnualSummaryPage /> },
-          { path: "davki", element: <TaxesPage /> },
-          { path: "narocnina", element: <BillingPage /> },
-          { path: "koledar", element: <CalendarPage /> },
-          { path: "donosnost", element: <ProfitabilityPage /> },
-          { path: "davki/stroski/nov", element: <ExpenseFormPage /> },
-          { path: "davki/stroski/:id", element: <ExpenseFormPage /> },
-          { path: "moj-zivljenjepis", element: <MyHistoryPage /> },
-          { path: "izpisek", element: <BankImportPage /> },
-          { path: "placila", element: <PaymentsPage /> },
-          { path: "nepremicnine/nova", element: <PropertyFormPage /> },
-          { path: "nepremicnine/:id", element: <PropertyPage /> },
-          { path: "nepremicnine/:id/uredi", element: <PropertyFormPage /> },
-          { path: "enote/:id", element: <UnitPage /> },
-          { path: "enote/:id/uredi", element: <UnitFormPage /> },
-          { path: "enote/:unitId/najem", element: <TenancyFormPage /> },
-          { path: "najemi/:id/uredi", element: <TenancyFormPage /> },
-          { path: "najemi/:id/povabi", element: <InvitePage /> },
+          { path: ROUTES.onboarding, element: <OnboardingPage />, handle: { title: "onboarding" } },
           {
-            path: "najemi/:id",
-            element: <TenancyLayout />,
+            element: <AppShell />,
             children: [
-              { index: true, element: <ChargesTab /> },
-              { path: "obveznosti/nova", element: <ChargeFormPage /> },
-              { path: "obveznosti/:chargeId", element: <ChargePage /> },
-              { path: "sporocila", element: <MessagesTab /> },
-              { path: "pogodba", element: <ContractTab /> },
-              { path: "pogodba/varscina", element: <DepositReturnPage /> },
-              { path: "pogodba/obracun/:settlementId", element: <SettlementPage /> },
-              { path: "pogodba/stroski", element: <CostsPage /> },
-              { path: "okvare", element: <IssuesTab /> },
-              { path: "okvare/nova", element: <IssueFormPage /> },
-              { path: "okvare/:issueId", element: <IssuePage /> },
-              { path: "stevci", element: <MetersTab /> },
-              { path: "dokumenti", element: <DocumentsTab /> },
-              { path: "primopredaja", element: <HandoverTab /> },
-              { path: "primopredaja/primerjava", element: <HandoverComparePage /> },
-              { path: "primopredaja/:handoverId", element: <HandoverPage /> },
-              { path: "podatki", element: <TenancyDetailsTab /> },
+              { index: true, element: <HomePage />, handle: { title: "home" } },
+              { path: "obvestila", element: <NotificationsPage />, handle: { title: "notifications" } },
+              { path: "zasebnost", element: <PrivacyPage />, handle: { title: "privacySettings" } },
+              { path: "geslo", element: <ChangePasswordPage />, handle: { title: "password" } },
+              { path: "letni-povzetek", element: <AnnualSummaryPage />, handle: { title: "annual" } },
+              { path: "davki", element: <TaxesPage />, handle: { title: "taxes" } },
+              { path: "narocnina", element: <BillingPage />, handle: { title: "billing" } },
+              { path: "koledar", element: <CalendarPage />, handle: { title: "calendar" } },
+              { path: "donosnost", element: <ProfitabilityPage />, handle: { title: "profitability" } },
+              { path: "davki/stroski/nov", element: <ExpenseFormPage />, handle: { title: "expenseNew" } },
+              { path: "davki/stroski/:id", element: <ExpenseFormPage />, handle: { title: "expense" } },
+              { path: "moj-zivljenjepis", element: <MyHistoryPage />, handle: { title: "history" } },
+              { path: "izpisek", element: <BankImportPage />, handle: { title: "bankImport" } },
+              { path: "placila", element: <PaymentsPage />, handle: { title: "payments" } },
+              { path: "nepremicnine/nova", element: <PropertyFormPage />, handle: { title: "propertyNew" } },
+              { path: "nepremicnine/:id", element: <PropertyPage />, handle: { title: "property" } },
+              { path: "nepremicnine/:id/uredi", element: <PropertyFormPage />, handle: { title: "propertyEdit" } },
+              { path: "enote/:id", element: <UnitPage />, handle: { title: "unit" } },
+              { path: "enote/:id/uredi", element: <UnitFormPage />, handle: { title: "unitEdit" } },
+              { path: "enote/:unitId/najem", element: <TenancyFormPage />, handle: { title: "tenancyNew" } },
+              { path: "najemi/:id/uredi", element: <TenancyFormPage />, handle: { title: "tenancyEdit" } },
+              { path: "najemi/:id/povabi", element: <InvitePage />, handle: { title: "tenancyInvite" } },
+              {
+                path: "najemi/:id",
+                element: <TenancyLayout />,
+                children: [
+                  { index: true, element: <ChargesTab />, handle: { title: "charges" } },
+                  { path: "obveznosti/nova", element: <ChargeFormPage />, handle: { title: "chargeNew" } },
+                  { path: "obveznosti/:chargeId", element: <ChargePage />, handle: { title: "charge" } },
+                  { path: "sporocila", element: <MessagesTab />, handle: { title: "messages" } },
+                  { path: "pogodba", element: <ContractTab />, handle: { title: "contract" } },
+                  { path: "pogodba/varscina", element: <DepositReturnPage />, handle: { title: "depositReturn" } },
+                  { path: "pogodba/obracun/:settlementId", element: <SettlementPage />, handle: { title: "settlement" } },
+                  { path: "pogodba/stroski", element: <CostsPage />, handle: { title: "costs" } },
+                  { path: "okvare", element: <IssuesTab />, handle: { title: "issues" } },
+                  { path: "okvare/nova", element: <IssueFormPage />, handle: { title: "issueNew" } },
+                  { path: "okvare/:issueId", element: <IssuePage />, handle: { title: "issue" } },
+                  { path: "stevci", element: <MetersTab />, handle: { title: "meters" } },
+                  { path: "dokumenti", element: <DocumentsTab />, handle: { title: "documents" } },
+                  { path: "primopredaja", element: <HandoverTab />, handle: { title: "handover" } },
+                  { path: "primopredaja/primerjava", element: <HandoverComparePage />, handle: { title: "handoverCompare" } },
+                  { path: "primopredaja/:handoverId", element: <HandoverPage />, handle: { title: "handover" } },
+                  { path: "podatki", element: <TenancyDetailsTab />, handle: { title: "tenancyDetails" } },
+                ],
+              },
             ],
           },
         ],
       },
+      { path: "*", element: <NotFoundPage />, handle: { title: "notFound" } },
     ],
   },
-  { path: "*", element: <NotFoundPage /> },
 ]);

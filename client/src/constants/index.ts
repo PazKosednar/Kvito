@@ -37,6 +37,7 @@ export const PROMO = {
 export const ROUTES = {
   home: "/",
   login: "/prijava",
+  register: "/registracija",
   onboarding: "/dobrodoslica",
   notifications: "/obvestila",
   bankImport: "/izpisek",

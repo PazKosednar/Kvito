@@ -10,7 +10,20 @@
     <meta property="og:description" content="Nepremičnine, najemnine, stroški in davki na enem mirnem mestu. Najemnik je zraven." />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="sl_SI" />
+    <meta property="og:url" content="{{SITE_URL}}/" />
+    <meta property="og:image" content="{{SITE_URL}}/img/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Kvito – nepremičnine in najemi na enem mestu" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Kvito – upravljanje nepremičnin in najemov" />
+    <meta name="twitter:description" content="Nepremičnine, najemnine, stroški in davki na enem mirnem mestu. Najemnik je zraven." />
+    <meta name="twitter:image" content="{{SITE_URL}}/img/og-image.png" />
+    <link rel="canonical" href="{{SITE_URL}}/" />
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
     <link rel="icon" href="/img/kvito-app-icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" sizes="180x180" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -43,7 +56,7 @@
             <svg class="icon only-light" aria-hidden="true"><use href="#i-sun" /></svg>
           </button>
           <a class="btn btn-ghost hide-sm" href="{{APP_URL}}/prijava">Prijava</a>
-          <a class="btn btn-primary hide-sm" href="{{APP_URL}}/prijava">Začni brezplačno</a>
+          <a class="btn btn-primary hide-sm" href="{{APP_URL}}/registracija">Začni brezplačno</a>
           <details class="mobile-nav">
             <summary class="icon-btn" aria-label="Meni"><svg class="icon" aria-hidden="true"><use href="#i-menu" /></svg></summary>
             <div class="mobile-panel">
@@ -54,7 +67,7 @@
               <a href="#cenik">Cenik</a>
               <a href="#vprasanja">Vprašanja</a>
               <a class="btn btn-ghost" href="{{APP_URL}}/prijava">Prijava</a>
-              <a class="btn btn-primary" href="{{APP_URL}}/prijava">Začni brezplačno</a>
+              <a class="btn btn-primary" href="{{APP_URL}}/registracija">Začni brezplačno</a>
             </div>
           </details>
         </div>
@@ -74,7 +87,7 @@
               <span class="settled">Kvito ✓</span>
             </p>
             <div class="cta-row">
-              <a class="btn btn-primary btn-lg" href="{{APP_URL}}/prijava">Začni brezplačno <svg class="icon" aria-hidden="true"><use href="#i-arrow-right" /></svg></a>
+              <a class="btn btn-primary btn-lg" href="{{APP_URL}}/registracija">Začni brezplačno <svg class="icon" aria-hidden="true"><use href="#i-arrow-right" /></svg></a>
               <a class="btn btn-secondary btn-lg" href="#kako">Poglej, kako deluje</a>
             </div>
             <ul class="chips" aria-label="Na kratko">
@@ -116,7 +129,7 @@
             <div class="show-body">
               <span class="tag tag-solid">Pregled</span>
               <h3>Celoten portfelj. Na enem mirnem mestu.</h3>
-              <p>Kaj je v zamudi, kaj čaka tvojo potrditev in koliko je še za prejeti. Vsaka nepremičnina je stavba v tvojem mestecu, vsaka enota okno s stanjem.</p>
+              <p>Kaj je v zamudi, kaj čaka tvojo potrditev in koliko je še za prejeti. Vse nepremičnine in enote na enem zaslonu, takoj vidiš, kje je treba ukrepati.</p>
               <div class="show-foot">
                 <img src="/img/kvito-app-icon.svg" alt="" width="44" height="44" />
                 <div>
@@ -327,7 +340,7 @@
             <div class="card card-pad">
               <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="#i-users" /></svg> Za najemnika</p>
               <ul class="checks">
-                <li>Plačilni podatki v največ dveh dotikih</li>
+                <li>Plačilni podatki v dveh dotikih</li>
                 <li>Jasno, koliko je tvoj del pri skupnih stroških</li>
                 <li>Okvare, sporočila in dokumenti na enem mestu</li>
                 <li>Pregled celega leta najema po mesecih</li>
@@ -352,7 +365,7 @@
               <li>Najemnik vidi svoj dom in samo svoje okno</li>
             </ul>
           </div>
-          <figure class="panel-figure">
+          <figure class="panel-figure town-figure">
             <img class="only-dark" src="/img/town-dark.webp" alt="Mestece nepremičnin v aplikaciji Kvito: hiša, poslovna stavba, blok in večstanovanjska hiša ob cesti" width="1200" height="592" loading="lazy" />
             <img class="only-light" src="/img/town-light.webp" alt="Mestece nepremičnin v aplikaciji Kvito: hiša, poslovna stavba, blok in večstanovanjska hiša ob cesti" width="1200" height="592" loading="lazy" />
           </figure>
@@ -424,9 +437,10 @@
                   <li>Pomoč po e-pošti</li>
                   <li>Za vedno, brez kartice</li>
                 </ul>
-                <a class="btn btn-primary btn-lg btn-block" href="{{APP_URL}}/prijava">Začni brezplačno</a>
+                <a class="btn btn-primary btn-lg btn-block" href="{{APP_URL}}/registracija">Začni brezplačno</a>
               </div>
-              <div class="card card-pad price-card">
+              <div class="card card-pad price-card price-card-featured">
+                <p class="price-badge"><svg class="icon" aria-hidden="true"><use href="#i-badge-check" /></svg>Priporočeno</p>
                 <p class="eyebrow">Plus</p>
                 <p class="price"><span class="amount"><span class="bill-y">4,16 €</span><span class="bill-m">4,99 €</span></span> <span class="per">/ mesec</span></p>
                 <ul class="checks">
@@ -437,7 +451,7 @@
                   <li>Pomoč po e-pošti</li>
                   <li><span class="bill-y">49,90 € letno, 2 meseca gratis</span><span class="bill-m">Ali 49,90 € letno, 2 meseca gratis</span></li>
                 </ul>
-                <a class="btn btn-primary btn-lg btn-block" href="{{APP_URL}}/prijava">Začni brezplačno</a>
+                <a class="btn btn-primary btn-lg btn-block" href="{{APP_URL}}/registracija">Začni brezplačno</a>
               </div>
               <div class="card card-pad price-card">
                 <p class="eyebrow">Pro</p>
@@ -450,7 +464,7 @@
                   <li>Prednostna pomoč</li>
                   <li><span class="bill-y">119,90 € letno, 2 meseca gratis</span><span class="bill-m">Ali 119,90 € letno, 2 meseca gratis</span></li>
                 </ul>
-                <a class="btn btn-primary btn-lg btn-block" href="{{APP_URL}}/prijava">Začni brezplačno</a>
+                <a class="btn btn-primary btn-lg btn-block" href="{{APP_URL}}/registracija">Začni brezplačno</a>
               </div>
               <div class="card card-pad price-card">
                 <p class="eyebrow">Upravnik</p>
@@ -463,8 +477,13 @@
                   <li>Prednostna pomoč</li>
                   <li><span class="bill-y">279,90 € letno, 2 meseca gratis</span><span class="bill-m">Ali 279,90 € letno, 2 meseca gratis</span></li>
                 </ul>
-                <a class="btn btn-primary btn-lg btn-block" href="{{APP_URL}}/prijava">Začni brezplačno</a>
+                <a class="btn btn-primary btn-lg btn-block" href="{{APP_URL}}/registracija">Začni brezplačno</a>
               </div>
+            </div>
+            <div class="plans-notes">
+              <!-- {{CONTACT_EMAIL}}: CONTACT_EMAIL on the website service (web/server.mjs). -->
+              <p>Več kot 30 enot? Pišemo se po dogovoru: <a href="mailto:{{CONTACT_EMAIL}}">{{CONTACT_EMAIL}}</a></p>
+              <p>Vse cene vključujejo DDV.</p>
             </div>
           </div>
         </div>
@@ -506,7 +525,7 @@
             </details>
             <details>
               <summary>Koliko stane?</summary>
-              <p>Ena enota je za vedno brezplačna. Za več enot izbereš paket Plus (do 3 enote, 4,99 € na mesec), Pro (do 10 enot, 11,99 €) ali Upravnik (do 30 enot, 27,99 €). Pri letnem plačilu dobiš 2 meseca gratis.</p>
+              <p>Ena enota je za vedno brezplačna. Za več enot izbereš paket Plus (do 3 enote, 4,99 € na mesec), Pro (do 10 enot, 11,99 €) ali Upravnik (do 30 enot, 27,99 €). Pri letnem plačilu dobiš 2 meseca gratis. AI pomočnik je v paketih Plus, Pro in Upravnik.</p>
             </details>
             <details>
               <summary>Kaj šteje kot enota?</summary>
@@ -523,9 +542,9 @@
             <div>
               <p class="eyebrow"><span class="idx">10</span> Začni</p>
               <h2>Začni z eno nepremičnino.</h2>
-              <p class="section-lead">Pogoje vpišeš enkrat. Kvito pa vsak mesec pripravi najemnino in pove, ko je vse <span class="settled">Kvito ✓</span></p>
+              <p class="section-lead">Pogoje vpišeš enkrat. Kvito vsak mesec pripravi najemnino in pove, ko je vse <span class="settled">Kvito ✓</span></p>
             </div>
-            <a class="btn btn-primary btn-lg" href="{{APP_URL}}/prijava">Začni brezplačno <svg class="icon" aria-hidden="true"><use href="#i-arrow-right" /></svg></a>
+            <a class="btn btn-primary btn-lg" href="{{APP_URL}}/registracija">Začni brezplačno <svg class="icon" aria-hidden="true"><use href="#i-arrow-right" /></svg></a>
           </div>
         </div>
       </section>
@@ -550,7 +569,7 @@
         <nav aria-label="Aplikacija">
           <p class="eyebrow">Aplikacija</p>
           <a href="{{APP_URL}}/prijava">Prijava</a>
-          <a href="{{APP_URL}}/prijava">Nov račun</a>
+          <a href="{{APP_URL}}/registracija">Nov račun</a>
           <a href="{{APP_URL}}/pogoji">Pogoji uporabe</a>
           <a href="{{APP_URL}}/politika-zasebnosti">Politika zasebnosti</a>
         </nav>

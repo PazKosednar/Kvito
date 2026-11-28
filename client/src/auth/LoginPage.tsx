@@ -1,5 +1,5 @@
 import { ArrowLeft, KeyRound, MessagesSquare, Receipt, Wrench } from "lucide-react";
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate, useLocation, useNavigate, useSearchParams } from "react-router";
 import { ApartmentScene } from "@/components/ApartmentScene";
@@ -7,13 +7,17 @@ import { Eyebrow, KvitaLockup } from "@/components/brand";
 import { Button } from "@/components/ui/button";
 import { ROUTES } from "@/constants";
 import { useAuth } from "@/hooks/useAuth";
-import { useLoginFlow } from "@/hooks/useLoginFlow";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
+import { useLoginFlow, type AuthMode } from "@/hooks/useLoginFlow";
 import { cn } from "@/lib/utils";
 import { AuthForm } from "./AuthForm";
 
 /** `?obrazec=prijava|registracija`: on phones the form has its own screen, so the back gesture returns to the welcome screen. */
 const FORM_PARAM = "obrazec";
 const FORM_MODE = { prijava: "login", registracija: "register" } as const;
+
+/** Tab title per form step. */
+const TITLE: Record<AuthMode, string> = { login: "login", register: "register", verify: "verify", forgot: "forgot", reset: "forgot" };
 
 const FEATURES = [
   { key: "rent", Icon: Receipt },
@@ -27,6 +31,9 @@ const FEATURES = [
  * Phones and tablets: first a welcome screen (hero + "Prijava" / "Registracija"), then the form on its own screen.
  * Someone sent here from a link (an invitation, a page that needs signing in) goes straight to the form.
  * Signed-in users never see this page (they are sent on into the app).
+ *
+ * Two addresses, one page: /prijava opens the "Prijava" tab, /registracija the "Registracija" tab (the website's
+ * "Začni brezplačno" leads there). Switching tabs swaps the address in place, without reloading.
  */
 export function LoginPage() {
   const { t } = useTranslation();
@@ -36,14 +43,52 @@ export function LoginPage() {
   const { isAuthenticated } = useAuth();
   const from = (location.state as { from?: string } | null)?.from ?? ROUTES.home;
 
-  const onSuccess = useCallback(() => void navigate(from, { replace: true }), [navigate, from]);
-  const flow = useLoginFlow(onSuccess);
-
   const formParam = params.get(FORM_PARAM);
   const chosen = formParam === "prijava" || formParam === "registracija" ? formParam : null;
+  const onRegisterPath = location.pathname === ROUTES.register;
+
+  const onSuccess = useCallback(() => void navigate(from, { replace: true }), [navigate, from]);
+  const flow = useLoginFlow(onSuccess, chosen ? FORM_MODE[chosen] : onRegisterPath ? "register" : "login");
+
+  // Opened straight on /registracija: phones skip the welcome screen and stay on the form.
+  const [openedOnForm] = useState(onRegisterPath);
   const fromLink = from !== ROUTES.home;
-  const welcome = !chosen && !fromLink;
-  const { setMode } = flow;
+  const welcome = !chosen && !fromLink && !openedOnForm;
+  const { setMode, mode } = flow;
+  useDocumentTitle(t(`titles.${TITLE[mode]}`));
+
+  // Keep the address in step with the tab: /prijava ↔ /registracija (and ?obrazec=… when it is there).
+  // Only when the tab really changes; the latest location is read from a ref.
+  const locationRef = useRef(location);
+  locationRef.current = location;
+  // The tab the address shows; differs from `mode` on load with ?obrazec=registracija on /prijava (synced right away).
+  const syncedMode = useRef<AuthMode>(onRegisterPath ? "register" : "login");
+  useEffect(() => {
+    if (syncedMode.current === mode) return;
+    syncedMode.current = mode;
+    if (mode !== "login" && mode !== "register") return;
+    const loc = locationRef.current;
+    const pathname = mode === "register" ? ROUTES.register : ROUTES.login;
+    const search = new URLSearchParams(loc.search);
+    if (search.has(FORM_PARAM)) search.set(FORM_PARAM, mode === "register" ? "registracija" : "prijava");
+    const query = search.size ? `?${search.toString()}` : "";
+    if (pathname !== loc.pathname || query !== loc.search) void navigate({ pathname, search: query, hash: loc.hash }, { replace: true, state: loc.state });
+  }, [mode, navigate]);
+
+  // …and the other way round: the browser's back / forward between /prijava and /registracija picks the tab.
+  const { pathname } = location;
+  const lastPathname = useRef(pathname);
+  useEffect(() => {
+    if (lastPathname.current === pathname) return;
+    lastPathname.current = pathname;
+    const m = syncedMode.current;
+    if (m !== "login" && m !== "register") return;
+    const wanted = pathname === ROUTES.register ? "register" : "login";
+    if (m !== wanted) {
+      syncedMode.current = wanted;
+      setMode(wanted);
+    }
+  }, [pathname, setMode]);
 
   // Open the form on the tab that was chosen on the welcome screen.
   useEffect(() => {

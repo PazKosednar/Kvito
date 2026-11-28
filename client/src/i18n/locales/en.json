@@ -1,8 +1,8 @@
 {
   "app": {
     "name": "Kvito",
-    "headline": "Simple rental\nmanagement.",
-    "lead": "Rent, bills and messages between landlord and tenant in one place."
+    "headline": "Properties and rentals.\nIn one place.",
+    "lead": "An overview of your properties, rent and costs. Your tenant is in too and pays with a UPN QR in their bank."
   },
   "slip": {
     "title": "Rent",
@@ -88,7 +88,16 @@
     "resendIn": "You can request a new code in {{seconds}} s",
     "codeResent": "We sent a new code.",
     "devHint": "Development: no e-mail is sent. The code is in the server terminal, in the last “E-mail for {{email}}” block.",
-    "acceptTerms": "I accept the <terms>terms of use</terms> and the <privacy>privacy policy</privacy>."
+    "acceptTerms": "I accept the <terms>terms of use</terms> and the <privacy>privacy policy</privacy>.",
+    "errors": {
+      "nameRequired": "Enter your full name.",
+      "emailRequired": "Enter your e-mail.",
+      "emailInvalid": "That e-mail doesn't look right. Example: name@example.com",
+      "codeInvalid": "Enter the {{length}}-digit code from the e-mail.",
+      "passwordRequired": "Enter your password.",
+      "passwordShort": "Use at least {{min}} characters.",
+      "termsRequired": "To create an account, accept the terms of use and the privacy policy."
+    }
   },
   "onboarding": {
     "title": "What brings you to Kvito?",
@@ -1900,5 +1909,56 @@
     "occupied_other": "let {{count}} / {{total}} months",
     "unassigned": "Costs of properties without units",
     "method": "Income is confirmed payments of rent and other obligations in the year (no deposits and no cost advances you pass on to suppliers). Costs are your own costs from Taxes and costs; a cost for a whole property is split equally between its units. Informative, not an accounting statement."
+  },
+  "titles": {
+    "login": "Sign in",
+    "register": "Sign up",
+    "forgot": "New password",
+    "verify": "Confirm e-mail",
+    "invite": "Invitation",
+    "reference": "Rental history",
+    "terms": "Terms of use",
+    "privacy": "Privacy policy",
+    "upnTest": "UPN QR test",
+    "onboarding": "Welcome",
+    "home": "Overview",
+    "notifications": "Notifications",
+    "privacySettings": "Privacy and data",
+    "password": "Change password",
+    "annual": "Annual summary",
+    "taxes": "Taxes",
+    "billing": "Subscription",
+    "calendar": "Calendar",
+    "profitability": "Profitability",
+    "expenseNew": "New expense",
+    "expense": "Expense",
+    "history": "My rental history",
+    "bankImport": "Bank statement",
+    "payments": "Payments",
+    "propertyNew": "New property",
+    "property": "Property",
+    "propertyEdit": "Edit property",
+    "unit": "Unit",
+    "unitEdit": "Edit unit",
+    "tenancyNew": "New tenancy",
+    "tenancyEdit": "Edit tenancy",
+    "tenancyInvite": "Invite tenant",
+    "charges": "Charges",
+    "chargeNew": "New charge",
+    "charge": "Charge",
+    "messages": "Messages",
+    "contract": "Contract",
+    "depositReturn": "Deposit return",
+    "settlement": "Cost settlement",
+    "costs": "Costs",
+    "issues": "Issues",
+    "issueNew": "New issue",
+    "issue": "Issue",
+    "meters": "Meters",
+    "documents": "Documents",
+    "handover": "Handover",
+    "handoverCompare": "Handover comparison",
+    "tenancyDetails": "Tenancy details",
+    "notFound": "Page not found"
   }
 }

@@ -1,4 +1,4 @@
-import { ArrowRight, Eye, EyeOff, Loader2 } from "lucide-react";
+import { ArrowRight, CircleAlert, Eye, EyeOff, Loader2 } from "lucide-react";
 import { useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router";
@@ -8,11 +8,36 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ROUTES } from "@/constants";
 import { CODE_LENGTH, PASSWORD_MIN, type useLoginFlow } from "@/hooks/useLoginFlow";
+import type { AuthField } from "@/lib/authValidation";
 import { cn } from "@/lib/utils";
 
 type Flow = ReturnType<typeof useLoginFlow>;
 
 const STEP: Record<Flow["mode"], string> = { login: "01", register: "01", verify: "02", forgot: "01", reset: "02" };
+
+/** Element ids of the fields (the focus goes to the first wrong one). */
+const FIELD_ID: Record<AuthField, string> = { name: "name", email: "email", code: "code", password: "password", terms: "terms" };
+const errorId = (field: AuthField) => `${FIELD_ID[field]}-error`;
+
+/** The error under a field: a word and an icon (CGP), announced right away. */
+function FieldError({ flow, field }: { flow: Flow; field: AuthField }) {
+  const { t } = useTranslation();
+  const err = flow.fieldErrors[field];
+  if (!err) return null;
+  return (
+    <p id={errorId(field)} role="alert" className="mt-2 flex items-start gap-1.5 text-sm font-medium text-danger">
+      <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+      {t(`auth.errors.${err}`, { min: PASSWORD_MIN, length: CODE_LENGTH })}
+    </p>
+  );
+}
+
+/** aria props for a field: invalid + described by its hint and/or its error. */
+function describe(flow: Flow, field: AuthField, hintId?: string) {
+  const invalid = !!flow.fieldErrors[field];
+  const ids = [hintId, invalid ? errorId(field) : undefined].filter(Boolean).join(" ");
+  return { "aria-invalid": invalid || undefined, "aria-describedby": ids || undefined };
+}
 
 /** Sign in, sign up (+ e-mail code), forgotten password (+ code and new password). */
 export function AuthForm({ flow }: { flow: Flow }) {
@@ -50,9 +75,12 @@ export function AuthForm({ flow }: { flow: Flow }) {
 
       <form
         className="flex flex-col"
+        noValidate
         onSubmit={(e) => {
           e.preventDefault();
-          void flow.submit();
+          void flow.submit().then((invalid) => {
+            if (invalid) document.getElementById(FIELD_ID[invalid])?.focus();
+          });
         }}
       >
         <Eyebrow index={STEP[m]}>{t(`auth.step.${m}.eyebrow`)}</Eyebrow>
@@ -64,7 +92,18 @@ export function AuthForm({ flow }: { flow: Flow }) {
             <Label htmlFor="name" className="mt-8 text-sm font-medium text-ink">
               {t("auth.nameLabel")}
             </Label>
-            <Input id="name" autoComplete="name" required maxLength={80} value={flow.name} onChange={(e) => flow.setName(e.target.value)} className="mt-2" placeholder={t("auth.namePlaceholder")} />
+            <Input
+              id="name"
+              autoComplete="name"
+              required
+              maxLength={80}
+              value={flow.name}
+              onChange={(e) => flow.setName(e.target.value)}
+              className="mt-2"
+              placeholder={t("auth.namePlaceholder")}
+              {...describe(flow, "name")}
+            />
+            <FieldError flow={flow} field="name" />
           </>
         )}
 
@@ -85,8 +124,11 @@ export function AuthForm({ flow }: { flow: Flow }) {
               placeholder={t("auth.emailPlaceholder")}
               value={flow.email}
               onChange={(e) => flow.setEmail(e.target.value)}
+              onBlur={flow.blurEmail}
               className="mt-2"
+              {...describe(flow, "email")}
             />
+            <FieldError flow={flow} field="email" />
           </>
         )}
 
@@ -106,8 +148,9 @@ export function AuthForm({ flow }: { flow: Flow }) {
               value={flow.code}
               onChange={(e) => flow.setCode(e.target.value)}
               className="mt-2 h-14 text-center font-mono text-2xl tracking-[0.4em]"
-              aria-describedby="code-help"
+              {...describe(flow, "code", "code-help")}
             />
+            <FieldError flow={flow} field="code" />
             <p id="code-help" className="mt-2 text-sm text-ink-muted">
               {t("auth.codeValidity")}
             </p>
@@ -129,8 +172,7 @@ export function AuthForm({ flow }: { flow: Flow }) {
                 maxLength={200}
                 value={flow.password}
                 onChange={(e) => flow.setPassword(e.target.value)}
-                aria-invalid={flow.tooShort ? true : undefined}
-                aria-describedby={newPassword ? "password-help" : undefined}
+                {...describe(flow, "password", newPassword ? "password-help" : undefined)}
                 className="pr-12"
               />
               <button
@@ -143,6 +185,7 @@ export function AuthForm({ flow }: { flow: Flow }) {
                 {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
               </button>
             </div>
+            <FieldError flow={flow} field="password" />
             {newPassword && (
               <p id="password-help" className={cn("mt-2 text-sm", flow.tooShort ? "text-danger" : "text-ink-muted")}>
                 {t("auth.passwordRule", { min: PASSWORD_MIN })}
@@ -157,8 +200,17 @@ export function AuthForm({ flow }: { flow: Flow }) {
         )}
 
         {m === "register" && (
+          <>
           <label className="mt-5 flex items-start gap-3 text-sm text-ink-muted">
-            <input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-primary" checked={flow.acceptTerms} onChange={(e) => flow.setAcceptTerms(e.target.checked)} required />
+            <input
+              id="terms"
+              type="checkbox"
+              className="mt-0.5 size-5 shrink-0 accent-primary"
+              checked={flow.acceptTerms}
+              onChange={(e) => flow.setAcceptTerms(e.target.checked)}
+              required
+              {...describe(flow, "terms")}
+            />
             <span>
               <Trans
                 i18nKey="auth.acceptTerms"
@@ -169,6 +221,8 @@ export function AuthForm({ flow }: { flow: Flow }) {
               />
             </span>
           </label>
+          <FieldError flow={flow} field="terms" />
+          </>
         )}
 
         {flow.error && (
@@ -182,7 +236,7 @@ export function AuthForm({ flow }: { flow: Flow }) {
           </p>
         )}
 
-        <Button type="submit" size="xl" className="mt-6" disabled={flow.pending || !flow.canSubmit}>
+        <Button type="submit" size="xl" className="mt-6" disabled={flow.pending}>
           {flow.pending && <Loader2 className="animate-spin" />}
           {t(`auth.step.${m}.cta`)}
           {!flow.pending && <ArrowRight />}
