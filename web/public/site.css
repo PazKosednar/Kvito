@@ -603,7 +603,7 @@ html:not(.dark) .hero-visual::before {
 .show-media {
   position: relative;
   overflow: hidden;
-  padding: 32px 32px 0;
+  padding: 32px;
   border: 1px solid var(--panel-border);
   border-radius: 6px;
   background-color: var(--panel);
@@ -614,15 +614,14 @@ html:not(.dark) .hero-visual::before {
 }
 .show-hero .show-media {
   margin: 12px;
-  padding: 40px 40px 0;
+  padding: 40px;
   aspect-ratio: 4 / 3;
 }
 .show-shot {
   height: 100%;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-bottom: 0;
-  border-radius: 6px 6px 0 0;
+  border-radius: 6px;
   background: var(--surface);
 }
 .show-shot img {
@@ -685,7 +684,7 @@ html:not(.dark) .hero-visual::before {
 }
 .show-grid .show-media {
   aspect-ratio: 5 / 4;
-  padding: 24px 24px 0;
+  padding: 24px;
 }
 /* Small cards: zoom in past the app's empty side margins so the screen stays readable, without cutting
    its content. Screenshots are 1500 px wide with content at x 130–1370; show x 105–1395 (1290 px):
@@ -1099,13 +1098,13 @@ html:not(.dark) .hero-visual::before {
     gap: 32px;
   }
   .show-hero .show-media {
-    padding: 28px 28px 0;
+    padding: 28px;
   }
   .show-body {
     padding: 28px 28px 24px 16px;
   }
   .show-grid .show-media {
-    padding: 16px 16px 0;
+    padding: 16px;
   }
   .show-caption h3 {
     font-size: 17px;
@@ -1166,7 +1165,7 @@ html:not(.dark) .hero-visual::before {
   }
   .show-hero .show-media {
     margin: 8px;
-    padding: 24px 24px 0;
+    padding: 24px;
   }
   .show-body {
     padding: 20px 20px 24px;
