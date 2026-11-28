@@ -589,17 +589,160 @@ html:not(.dark) .hero-visual::before {
   transform: rotate(-45deg);
 }
 
-.steps {
+/* "Kako deluje": a look at the app. One large card (overview) and three smaller ones, each with a
+   screenshot inset on the panel grid and cut off at the bottom, then a title and a mono tag. */
+.show-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  margin-top: 48px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface-raised);
+}
+.show-media {
+  position: relative;
+  overflow: hidden;
+  padding: 32px 32px 0;
+  border: 1px solid var(--panel-border);
+  border-radius: 6px;
+  background-color: var(--panel);
+  background-image:
+    linear-gradient(var(--panel-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--panel-grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.show-hero .show-media {
+  margin: 12px;
+  padding: 40px 40px 0;
+  aspect-ratio: 4 / 3;
+}
+.show-shot {
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  border-radius: 6px 6px 0 0;
+  background: var(--surface);
+}
+.show-shot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+.show-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 40px 40px 32px 28px;
+}
+.show-body h3 {
+  margin-top: 20px;
+  font-size: clamp(28px, 3.2vw, 40px);
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.show-body > p {
+  margin: 16px 0 0;
+  max-width: 44ch;
+  font-size: 17px;
+  color: var(--ink-muted);
+}
+.show-foot {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 32px;
+}
+.show-foot img {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.show-foot strong {
+  display: block;
+  font-weight: 600;
+}
+.show-foot span:not(.tag) {
+  display: block;
+  font-size: 14px;
+  color: var(--ink-muted);
+}
+.show-foot .tag {
+  margin-left: auto;
+}
+.show-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
-  margin: 48px 0 0;
+  margin: 16px 0 0;
   padding: 0;
   list-style: none;
 }
+.show-grid .show-media {
+  aspect-ratio: 5 / 4;
+  padding: 24px 24px 0;
+}
+/* Small cards: zoom in past the app's side margins so the screen stays readable. */
+.show-grid .show-shot img {
+  width: 128%;
+  max-width: none;
+  height: auto;
+  margin-left: -11%;
+}
+.show-caption {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 4px 0;
+}
+.show-caption h3 {
+  max-width: 18ch;
+  font-size: 20px;
+  line-height: 1.25;
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.tag-solid {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--surface);
+}
+
+/* Three steps under the showcase: thin top rule, mono number, no cards. */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
+  margin: 56px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.steps li {
+  padding-top: 20px;
+  border-top: 1px solid var(--line-strong);
+}
 .step-no {
   display: block;
-  margin-bottom: 20px;
+  margin-bottom: 14px;
   font-family: var(--font-mono);
   font-size: 13px;
   color: var(--accent);
@@ -953,6 +1096,18 @@ html:not(.dark) .hero-visual::before {
   .split {
     gap: 32px;
   }
+  .show-hero .show-media {
+    padding: 28px 28px 0;
+  }
+  .show-body {
+    padding: 28px 28px 24px 16px;
+  }
+  .show-grid .show-media {
+    padding: 16px 16px 0;
+  }
+  .show-caption h3 {
+    font-size: 17px;
+  }
   .features .card {
     padding: 20px;
   }
@@ -1003,6 +1158,23 @@ html:not(.dark) .hero-visual::before {
   }
   .section {
     padding: 72px 0;
+  }
+  .show-hero {
+    grid-template-columns: 1fr;
+  }
+  .show-hero .show-media {
+    margin: 8px;
+    padding: 24px 24px 0;
+  }
+  .show-body {
+    padding: 20px 20px 24px;
+  }
+  .show-foot {
+    padding-top: 24px;
+  }
+  .show-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
   }
   .features,
   .two-col,
