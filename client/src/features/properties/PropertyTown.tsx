@@ -788,7 +788,7 @@ export function TownCanvas({
   const { scene, setScene } = useTownScene();
   const ambient = useTownAmbient();
   const { placed, rows } = layout(buildings);
-  const decor = sceneLayers(scene, rows);
+  const decor = sceneLayers(scene, rows, !compact);
   const box = compact ? bounds(placed, decor.extent, 260, 150) : bounds(placed, decor.extent);
   const stateLabel = (s: UnitState) => t(`town.state.${s}`);
   const fadeId = `kv-town-fade-${useId().replace(/:/g, "")}`;
