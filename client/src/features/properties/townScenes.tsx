@@ -431,37 +431,37 @@ function park(rows: TownRow[], L: SceneLayers) {
 function city(rows: TownRow[], L: SceneLayers) {
   for (const r of rows) {
     const rnd = seeded(`city-${r.index}`);
-    // Skyline behind (faint): a row of blocks with a crane, and one tower at the right end. The tower sits in the
-    // same frame as the deep backdrop (see `backdrop`), so it never stands in front of the castle or the stadium.
+    // Skyline behind (faint): a stadium further back, then a row of blocks with two towers and a crane.
     const back: ReactNode[] = [];
     const span = r.x1 - r.x0;
     const by = r.y0 - 30;
-    const W = Math.max(span, 200);
-    const towerX = (r.x0 + r.x1) / 2 + 0.44 * W - 30;
+    if (span > 120) back.push(<Stadium key="stadium" cx={r.x0 + span * 0.62} cy={r.y0 - 92} rx={44} ry={30} />);
+    // One tower on the left; the right side stays low so the stadium behind it is in view.
+    const towerAt = [r.x0 + span * 0.18];
+    const stadium: [number, number] | null = span > 120 ? [r.x0 + span * 0.62 - 50, r.x0 + span * 0.62 + 50] : null;
     const craneAt = r.x0 + span * 0.42;
     let crane = false;
-    let tower = false;
     for (let x = r.x0 - 14, i = 0; x <= r.x1 + 6; i++) {
-      if (!crane && x >= craneAt && x + 20 < towerX - 6) {
+      const t = towerAt.findIndex((tx) => tx >= x && tx < x + 30);
+      if (t >= 0) {
+        back.push(<Tower key={`t${i}`} x={x} y={by - 2} h={112} />);
+        towerAt.splice(t, 1);
+        x += 22;
+        continue;
+      }
+      if (!crane && x >= craneAt) {
         crane = true;
         back.push(<Crane key="crane" x={x + 4} y={by - 6} h={84} />);
         x += 14;
         continue;
       }
       const w = 20 + Math.round(rnd() * 12);
-      // The tower's plot (drawn in order, so blocks right of it come after it).
-      if (!tower && x + w > towerX - 6) {
-        tower = true;
-        back.push(<Tower key="tower" x={towerX} y={by - 2} h={112} />);
-        x = Math.max(x, towerX + 22);
-        continue;
-      }
-      const h = 22 + Math.round(rnd() * 30);
+      const low = stadium != null && x + w > stadium[0] && x < stadium[1];
+      const h = low ? 18 + Math.round(rnd() * 8) : 26 + Math.round(rnd() * 30);
       back.push(<Box key={`k${i}`} x={x} y={by} w={w} d={16} h={h} faint />);
       if (rnd() > 0.6) back.push(<Box key={`k${i}r`} x={x + w / 2 - 3} y={by + 5} z={h} w={6} d={6} h={5} faint />);
       x += w + 6;
     }
-    if (!tower) back.push(<Tower key="tower" x={towerX} y={by - 2} h={112} />);
     L.back.set(r.index, back);
     // No lamps between the buildings: their poles and glow would stand over the facades.
     const curbA = r.y1 + 12;
@@ -502,7 +502,7 @@ function city(rows: TownRow[], L: SceneLayers) {
         <Car x={x1 - 14} y={curbA + 15} />
       </Mover>,
     );
-    L.extent.push([x0, r.y0 - 32, 0], [x1, r.y0 - 32, 0], [x0, curbB + 10, 0], [x1, curbB + 10, 0], [towerX + 8, by, 140], [towerX + 24, by, 0]);
+    L.extent.push([x0, r.y0 - 32, 0], [x1, r.y0 - 32, 0], [x0, curbB + 10, 0], [x1, curbB + 10, 0], [r.x0, r.y0 - 30, 140], [r.x0 + (r.x1 - r.x0) * 0.62, r.y0 - 122, 40]);
   }
 }
 
@@ -560,21 +560,17 @@ function countryside(rows: TownRow[], L: SceneLayers) {
       <polyline key="r2" points={lineX(fx0, fx1, fy, 5.5)} fill="none" stroke={EDGE} />,
     );
     for (let x = fx0, i = 0; x <= fx1; x += 9, i++) front.push(<polyline key={`po${i}`} points={pts([[x, fy, 0], [x, fy, 7]])} fill="none" stroke={EDGE} />);
-    front.push(<Tree key="e1" x={fx0 - 8} y={y1 - 6} s={1.1} />);
-    // The right tree would stand on the last building's index label.
-    if (!nearLabel(r, fx1 + 10, y0 + 2 - r.y1)) front.push(<Tree key="e2" x={fx1 + 10} y={y0 + 2} s={0.95} />);
+    front.push(<Tree key="e1" x={fx0 - 8} y={y1 - 6} s={1.1} />, <Tree key="e2" x={fx1 + 10} y={y0 + 2} s={0.95} />);
     L.front.set(r.index, front);
     L.extent.push([fx0 - 18, r.y0 - 22, 0], [fx1 + 18, r.y0 - 22, 0], [fx0 - 18, y1 + 4, 0], [fx1 + 18, y1 + 4, 0], [r.x0, r.y0 - 14, 30]);
   }
 }
 
-/**
- * `deep`: also draw the deep backdrop (hills, landmarks, sky). Off for the tenant's compact view of a single home,
- * which the backdrop would dwarf; the landlord's town gets it even with one building, so it never looks empty.
- */
-export function sceneLayers(scene: TownScene, rows: TownRow[], deep = true): SceneLayers {
+export function sceneLayers(scene: TownScene, rows: TownRow[]): SceneLayers {
   const L: SceneLayers = { back: new Map(), gap: new Map(), front: new Map(), far: [], extent: [], moving: [] };
   if (rows.length === 0) return L;
+  // The deep backdrop needs a row of a few buildings; a single home (the tenant's view) would be dwarfed by it.
+  const deep = Math.max(...rows.map((r) => r.x1 - r.x0)) >= 120;
   if (scene === "park") {
     park(rows, L);
     if (deep) parkBackdrop(rows, L);
@@ -729,40 +725,6 @@ function Hill({
           <circle cx={tx} cy={ty - 3.6} r={1.8} fill={winter ? "var(--snow)" : FILL} />
         </g>
       ))}
-    </g>
-  );
-}
-
-/**
- * Long, calm ridge along the world x axis (from `a` to `b`, both on the ground): one rolling skyline instead of
- * a pile of separate domes. Optional tiny trees stand on its crest.
- */
-function Ridge({ a, b, H, seed, trees = 0 }: { a: Pt; b: Pt; H: number; seed: string; trees?: number }) {
-  const winter = useAmbient().season === "winter";
-  const rnd = seeded(`ridge-${seed}`);
-  const p1 = rnd() * Math.PI * 2;
-  const p2 = rnd() * Math.PI * 2;
-  const n = 48;
-  const height = (t: number) => H * Math.pow(Math.sin(Math.PI * t), 0.6) * (0.62 + 0.24 * Math.sin(t * 7.5 + p1) + 0.14 * Math.sin(t * 17 + p2));
-  const top = Array.from({ length: n + 1 }, (_, i) => {
-    const t = i / n;
-    const [x, y] = lerp(a, b, t);
-    return [x, y, height(t)] as Pt;
-  });
-  const crest = Array.from({ length: trees }, (_, i) => top[Math.round(((i + 0.5 + (rnd() - 0.5) * 0.6) / trees) * n)]!).filter((p) => p[2] > H * 0.25);
-  return (
-    <g>
-      <polygon points={pts([...top, b, a])} fill={FILL} stroke="none" />
-      <polyline points={pts(top)} fill="none" stroke={EDGE} strokeLinejoin="round" />
-      {crest.map((p, i) => {
-        const [tx, ty] = proj(p);
-        return (
-          <g key={i} stroke={EDGE}>
-            <line x1={tx} y1={ty} x2={tx} y2={ty - 2.2} />
-            <circle cx={tx} cy={ty - 3.6} r={1.8} fill={winter ? "var(--snow)" : FILL} />
-          </g>
-        );
-      })}
     </g>
   );
 }
@@ -1158,9 +1120,8 @@ function parkBackdrop(rows: TownRow[], L: SceneLayers) {
   );
   pines.sort((p, q) => proj(p)[1] - proj(q)[1]);
   const [tx, ty] = hills[1]!.at;
-  // Near: the lake right of the row's end, a little behind it (in view, next to the last building).
-  const lx = Math.max(...rows.map((r) => r.x1)) + 30;
-  const ly = rows[0]!.y0 - 8;
+  // Near: the lake just behind the row.
+  const [lx, ly] = B.at(1.1, 34);
   L.far.push(
     <Layer key="far" depth="far">
       <Range peaks={peaks} />
@@ -1199,30 +1160,32 @@ function parkBackdrop(rows: TownRow[], L: SceneLayers) {
 /** City: a castle on its hill with a funicular, a ferris wheel, soft hills far away, a balloon and a plane. */
 function cityBackdrop(rows: TownRow[], L: SceneLayers) {
   const B = backdrop(rows);
-  // Far: two calm wooded ridges around the city (one skyline, not a pile of domes).
-  const ridges = [
-    { f0: 0.3, f1: 1.3, D: 196, H: 26, trees: 9 },
-    { f0: 0.4, f1: 1.25, D: 170, H: 15, trees: 0 },
-  ];
-  // Mid: the castle hill on the left with the castle and the funicular, the stadium in the middle.
-  const C0 = { R: 30, H: 24, at: B.at(0.12, 104) };
+  // Far: soft hills around the city.
+  const hills = [
+    { f: 0.6, D: 158, R: 26, H: 18 },
+    { f: 0.74, D: 150, R: 24, H: 16 },
+    { f: 0.88, D: 162, R: 30, H: 24 },
+    { f: 1.02, D: 150, R: 24, H: 17 },
+    { f: 1.14, D: 142, R: 20, H: 13 },
+  ]
+    .map((h) => ({ ...h, at: B.at(h.f, h.D) }))
+    .sort((p, q) => p.at[0] + p.at[1] - (q.at[0] + q.at[1]));
+  // Mid: the castle hill with the castle on top and the funicular going up its side.
+  const C0 = { R: 30, H: 24, at: B.at(0.32, 104) };
   const [hx, hy] = C0.at;
   const base = hillPt(hx, hy, C0.R, C0.H, 0, Math.PI * 0.55);
   const station = hillPt(hx, hy, C0.R, C0.H, 0.92, Math.PI * 0.4);
   const [bx, by] = proj(base);
   const [sx, sy] = proj(station);
-  // Deep enough that it rises above the landlord's buildings (the tallest block is ~130 high on screen).
-  const [stx, sty] = B.at(0.7, 136);
-  // Near: the ferris wheel at the far right end, right of the tower.
-  const [wx, wy] = B.at(1.24, 58);
+  // Near: the ferris wheel at the far right end.
+  const [wx, wy] = B.at(1.12, 62);
   L.far.push(
     <Layer key="far" depth="far">
-      {ridges.map(({ f0, f1, D, H, trees }, i) => (
-        <Ridge key={i} a={B.at(f0, D)} b={B.at(f1, D)} H={H} seed={`city${i}`} trees={trees} />
+      {hills.map(({ at: [x, y], R, H }, i) => (
+        <Hill key={i} x={x} y={y} R={R} H={H} trees={Math.round(R / 3)} />
       ))}
     </Layer>,
     <Layer key="mid" depth="mid">
-      <Stadium cx={stx} cy={sty} rx={36} ry={25} />
       <Hill x={hx} y={hy} R={C0.R} H={C0.H} contours={[0.45]} dash="2 3" />
       <line x1={bx} y1={by} x2={sx} y2={sy} stroke={EDGE} />
       <Castle x={hx - 14} y={hy - 6} z={C0.H - 1} />
@@ -1234,13 +1197,7 @@ function cityBackdrop(rows: TownRow[], L: SceneLayers) {
       <FerrisWheel x={wx} y={wy} r={17} />
     </Layer>,
   );
-  L.extent.push(
-    ...ridges.flatMap(({ f0, f1, D, H }) => [B.at(f0, D, 0), B.at(f1, D, 0), B.at((f0 + f1) / 2, D, H + 6)]),
-    [hx, hy, C0.H + 32],
-    [stx - 40, sty, 36],
-    [wx, wy, 40],
-    [wx + 10, wy, 0],
-  );
+  L.extent.push(...hills.map(({ at: [x, y], R, H }) => [x, y - R, H] as Pt), [hx, hy, C0.H + 32], [wx, wy, 40], [wx + 10, wy, 0]);
 
   // Sky: a hot-air balloon floating, a plane crossing high above.
   const sky = skyLane(B, L, 70, 22);
@@ -1259,11 +1216,17 @@ function cityBackdrop(rows: TownRow[], L: SceneLayers) {
 /** Countryside (Prekmurje and Styria): kozolec, stork, sunflowers, the Mura with a floating mill, vineyard hills, Goričko far away. */
 function countryBackdrop(rows: TownRow[], L: SceneLayers) {
   const B = backdrop(rows);
-  // Far: the soft, wooded ridges of Goričko.
+  // Far: the soft hills of Goričko.
   const far = [
-    { f0: 0.2, f1: 1.3, D: 170, H: 24, trees: 11 },
-    { f0: 0.4, f1: 1.2, D: 146, H: 14, trees: 5 },
-  ];
+    { f: 0.42, D: 150, R: 26, H: 15 },
+    { f: 0.56, D: 160, R: 30, H: 20 },
+    { f: 0.7, D: 148, R: 26, H: 16 },
+    { f: 0.84, D: 158, R: 32, H: 22 },
+    { f: 0.98, D: 146, R: 26, H: 16 },
+    { f: 1.12, D: 138, R: 22, H: 12 },
+  ]
+    .map((h) => ({ ...h, at: B.at(h.f, h.D) }))
+    .sort((p, q) => p.at[0] + p.at[1] - (q.at[0] + q.at[1]));
   // Mid: vineyard hills with rows of vines, a church on the left top, a zidanica and a klopotec on the right one.
   const v1 = { R: 28, H: 26, at: B.at(0.3, 100) };
   const v2 = { R: 31, H: 30, at: B.at(0.74, 104) };
@@ -1278,8 +1241,8 @@ function countryBackdrop(rows: TownRow[], L: SceneLayers) {
   const [nx, ny] = B.at(0.9, 40);
   L.far.push(
     <Layer key="far" depth="far">
-      {far.map(({ f0, f1, D, H, trees }, i) => (
-        <Ridge key={i} a={B.at(f0, D)} b={B.at(f1, D)} H={H} seed={`country${i}`} trees={trees} />
+      {far.map(({ at: [x, y], R, H }, i) => (
+        <Hill key={i} x={x} y={y} R={R} H={H} trees={Math.round(R / 4)} />
       ))}
     </Layer>,
     <Layer key="mid" depth="mid">
@@ -1298,7 +1261,7 @@ function countryBackdrop(rows: TownRow[], L: SceneLayers) {
       <StorkNest x={nx} y={ny} />
     </Layer>,
   );
-  L.extent.push(...far.flatMap(({ f0, f1, D, H }) => [B.at(f0, D, 0), B.at(f1, D, 0), B.at((f0 + f1) / 2, D, H + 6)]), [v1.at[0], v1.at[1], v1.H + 26], [v2.at[0], v2.at[1], v2.H + 16], [r1, ry, 0]);
+  L.extent.push(...far.map(({ at: [x, y], R, H }) => [x, y - R, H] as Pt), [v1.at[0], v1.at[1], v1.H + 26], [v2.at[0], v2.at[1], v2.H + 16], [r1, ry, 0]);
 
   // Sky: a flock of birds crossing.
   const sky = skyLane(B, L, 60);
