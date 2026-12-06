@@ -906,7 +906,7 @@ export function PropertyTown({ properties }: { properties: Property[] }) {
       </div>
 
       {/* Large screens: drawing on the left, list and legend on the right, so the home fits one window. */}
-      <div className="lg:grid lg:grid-cols-[minmax(0,4fr)_minmax(0,3fr)]">
+      <div className="lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <TownCanvas
           buildings={town.buildings}
           label={t("town.eyebrow")}
