@@ -1,5 +1,6 @@
 import { Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { ModuleTile } from "@/components/frame";
 import { ErrorState, LoadingState } from "@/components/layout-parts";
@@ -9,31 +10,45 @@ import { useProperties } from "@/hooks/useProperties";
 import { PropertyTown } from "./PropertyTown";
 import { OverviewPanel } from "./OverviewPanel";
 
-/** Landlord home: start steps when empty, otherwise the property town (overview of every unit) on top. */
-export function LandlordHome() {
+/**
+ * Landlord home: start steps when empty, otherwise the money overview and the property town.
+ * On large screens the greeting and "add" share one row so the whole overview fits one window.
+ */
+export function LandlordHome({ heading, installHint }: { heading: ReactNode; installHint?: ReactNode }) {
   const { t } = useTranslation();
   const toMessage = useErrorMessage();
   const { properties, loading, error, reload } = useProperties();
 
-  if (loading) return <LoadingState />;
-  if (error) return <ErrorState message={toMessage(error)} onRetry={() => void reload()} />;
-  if (!properties?.length) return <LandlordStart />;
+  const head = (actions?: ReactNode) => (
+    <>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        {heading}
+        {actions}
+      </div>
+      {installHint}
+    </>
+  );
+
+  if (loading) return <>{head()}<LoadingState /></>;
+  if (error) return <>{head()}<ErrorState message={toMessage(error)} onRetry={() => void reload()} /></>;
+  if (!properties?.length) return <>{head()}<LandlordStart /></>;
 
   return (
     <>
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <p className="label-mono">{t("properties.indexLabel", { count: properties.length })}</p>
+      {head(
         <Button asChild variant="outline">
           <Link to="/nepremicnine/nova">
             <Plus />
             {t("properties.add")}
           </Link>
-        </Button>
+        </Button>,
+      )}
+      <div className="flex flex-col gap-4">
+        <div className="empty:hidden">
+          <OverviewPanel />
+        </div>
+        <PropertyTown properties={properties} />
       </div>
-      <div className="mb-4 empty:hidden">
-        <OverviewPanel />
-      </div>
-      <PropertyTown properties={properties} />
     </>
   );
 }

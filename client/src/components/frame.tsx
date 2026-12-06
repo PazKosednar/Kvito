@@ -69,18 +69,21 @@ export function PanelSummary({
   eyebrow,
   items,
   action,
+  compact = false,
 }: {
   eyebrow: ReactNode;
   items: { label: ReactNode; value: ReactNode; tone?: "default" | "warn" | "signal" }[];
   action?: ReactNode;
+  /** Tighter on large screens (the landlord home must fit one window). */
+  compact?: boolean;
 }) {
   return (
-    <section className="on-panel kv-grid-panel rounded-md p-5 sm:p-6">
+    <section className={cn("on-panel kv-grid-panel rounded-md p-5 sm:p-6", compact && "lg:py-3")}>
       <div className="flex items-center justify-between gap-3">
         <Eyebrow onPanel>{eyebrow}</Eyebrow>
         {action}
       </div>
-      <dl className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <dl className={cn("mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3", compact && "lg:mt-1")}>
         {items.map((it, i) => (
           <div key={i} className="border-t border-ink-on-panel/15 pt-3">
             <dt className="font-mono text-[11px] leading-4 font-medium tracking-[0.08em] text-ink-on-panel-muted uppercase">{it.label}</dt>

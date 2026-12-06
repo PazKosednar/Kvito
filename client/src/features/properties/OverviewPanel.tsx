@@ -20,6 +20,7 @@ export function OverviewPanel() {
 
   return (
     <PanelSummary
+      compact
       eyebrow={t("overview.eyebrow")}
       action={
         <Link to={ROUTES.payments} className="inline-flex min-h-11 items-center gap-1 font-mono text-[11px] font-medium tracking-[0.08em] text-ink-on-panel-muted uppercase transition-colors duration-150 hover:text-ink-on-panel">

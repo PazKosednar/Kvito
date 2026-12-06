@@ -17,10 +17,16 @@ export function HomePage() {
   const { activeRole } = useRole();
 
   return (
-    <div className="flex flex-col gap-6">
-      <h1 className="text-title font-medium">{greeting}</h1>
-      <IosInstallHint />
-      {activeRole === "LANDLORD" ? <LandlordHome /> : <TenantHome />}
+    <div className="flex flex-col gap-6 lg:gap-5">
+      {activeRole === "LANDLORD" ? (
+        <LandlordHome heading={<h1 className="text-title font-medium">{greeting}</h1>} installHint={<IosInstallHint />} />
+      ) : (
+        <>
+          <h1 className="text-title font-medium">{greeting}</h1>
+          <IosInstallHint />
+          <TenantHome />
+        </>
+      )}
     </div>
   );
 }

@@ -769,6 +769,7 @@ export function TownCanvas({
   showIndex = true,
   compact = false,
   className,
+  svgClassName,
   highlightId = null,
   onHighlight,
 }: {
@@ -780,6 +781,8 @@ export function TownCanvas({
   /** Tighter minimum canvas (a single building drawn larger). */
   compact?: boolean;
   className?: string;
+  /** Extra classes for the drawing (e.g. a height cap). */
+  svgClassName?: string;
   /** Building to outline (its row in a list is hovered or focused). */
   highlightId?: string | null;
   onHighlight?: (id: string | null) => void;
@@ -797,7 +800,7 @@ export function TownCanvas({
     <div className={cn("relative", className)}>
       {picker && <ScenePicker scene={scene} onChange={setScene} ambient={ambient} />}
       <TownAmbientContext.Provider value={{ dayTime: ambient.dayTime, season: ambient.season }}>
-        <svg viewBox={`${box.x0} ${box.y0} ${box.w} ${box.h}`} className="mx-auto block h-auto max-h-80 w-full select-none lg:max-h-[30rem]" role="group" aria-label={label}>
+        <svg viewBox={`${box.x0} ${box.y0} ${box.w} ${box.h}`} className={cn("mx-auto block h-auto max-h-80 w-full select-none lg:max-h-[30rem]", svgClassName)} role="group" aria-label={label}>
           <defs>
             <radialGradient id={`${fadeId}-g`} cx="50%" cy="55%" r="60%">
               <stop offset="0.5" stopColor="#fff" />
@@ -902,55 +905,70 @@ export function PropertyTown({ properties }: { properties: Property[] }) {
         </p>
       </div>
 
-      <TownCanvas buildings={town.buildings} label={t("town.eyebrow")} highlightId={highlightId} onHighlight={setHighlightId} />
+      {/* Large screens: drawing on the left, list and legend on the right, so the home fits one window. */}
+      <div className="lg:grid lg:grid-cols-[minmax(0,4fr)_minmax(0,3fr)]">
+        <TownCanvas
+          buildings={town.buildings}
+          label={t("town.eyebrow")}
+          highlightId={highlightId}
+          onHighlight={setHighlightId}
+          className="lg:pb-4"
+          svgClassName="lg:max-h-[clamp(16rem,calc(100dvh-30rem),28rem)]"
+        />
 
-      <ol className="border-t border-ink-on-panel/15">
-        {town.buildings.map((b, i) => {
-          const rented = b.units.filter((u) => u.state !== "vacant").length;
-          const attention = b.units.some((u) => u.state === "attention");
-          return (
-            <li key={b.id} className="border-b border-ink-on-panel/10 last:border-b-0">
-              <Link
-                to={b.to}
-                onMouseEnter={() => setHighlightId(b.id)}
-                onMouseLeave={() => setHighlightId(null)}
-                onFocus={() => setHighlightId(b.id)}
-                onBlur={() => setHighlightId(null)}
-                className={cn(
-                  "group flex min-h-14 items-center gap-4 px-5 py-3 transition-colors duration-150 hover:bg-ink-on-panel/5 sm:px-6",
-                  highlightId === b.id && "bg-ink-on-panel/5",
-                )}
-              >
-                <span className="font-mono text-[11px] font-medium tracking-[0.08em] text-ink-on-panel-muted">{String(i + 1).padStart(2, "0")}</span>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate font-medium text-ink-on-panel">{b.name}</span>
-                  <span className="block truncate text-sm text-ink-on-panel-muted">{b.address}</span>
-                </span>
-                {attention && (
-                  <span className="flex items-center gap-1.5 text-xs text-[var(--warn-on-panel)]">
-                    <TriangleAlert className="size-3.5" aria-hidden="true" />
-                    <span className="hidden sm:inline">{stateLabel("attention")}</span>
-                  </span>
-                )}
-                <span className="font-mono text-xs text-ink-on-panel-muted">
-                  {rented} / {b.units.length}
-                </span>
-                <ArrowRight className="size-4 shrink-0 text-ink-on-panel-muted transition-colors duration-150 group-hover:text-ink-on-panel" aria-hidden="true" />
-              </Link>
-            </li>
-          );
-        })}
-      </ol>
+        {/* The list never makes the row taller than the drawing: it scrolls inside its column instead. */}
+        <div className="relative lg:min-h-64 lg:border-l lg:border-ink-on-panel/15">
+          <div className="flex flex-col lg:absolute lg:inset-0">
+            <ol className="border-t border-ink-on-panel/15 lg:min-h-0 lg:border-t-0 lg:flex-1 lg:overflow-y-auto">
+              {town.buildings.map((b, i) => {
+                const rented = b.units.filter((u) => u.state !== "vacant").length;
+                const attention = b.units.some((u) => u.state === "attention");
+                return (
+                  <li key={b.id} className="border-b border-ink-on-panel/10 last:border-b-0">
+                    <Link
+                      to={b.to}
+                      onMouseEnter={() => setHighlightId(b.id)}
+                      onMouseLeave={() => setHighlightId(null)}
+                      onFocus={() => setHighlightId(b.id)}
+                      onBlur={() => setHighlightId(null)}
+                      className={cn(
+                        "group flex min-h-14 items-center gap-4 px-5 py-3 transition-colors duration-150 hover:bg-ink-on-panel/5 sm:px-6",
+                        highlightId === b.id && "bg-ink-on-panel/5",
+                      )}
+                    >
+                      <span className="font-mono text-[11px] font-medium tracking-[0.08em] text-ink-on-panel-muted">{String(i + 1).padStart(2, "0")}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-medium text-ink-on-panel">{b.name}</span>
+                        <span className="block truncate text-sm text-ink-on-panel-muted">{b.address}</span>
+                      </span>
+                      {attention && (
+                        <span className="flex items-center gap-1.5 text-xs text-[var(--warn-on-panel)]">
+                          <TriangleAlert className="size-3.5" aria-hidden="true" />
+                          <span className="hidden sm:inline lg:hidden">{stateLabel("attention")}</span>
+                        </span>
+                      )}
+                      <span className="font-mono text-xs text-ink-on-panel-muted">
+                        {rented} / {b.units.length}
+                      </span>
+                      <ArrowRight className="size-4 shrink-0 text-ink-on-panel-muted transition-colors duration-150 group-hover:text-ink-on-panel" aria-hidden="true" />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ol>
 
-      <ul className="flex flex-wrap gap-x-5 gap-y-2 border-t border-ink-on-panel/15 px-5 py-3 sm:px-6">
-        {LEGEND.map(({ state, icon }) => (
-          <li key={state} className="flex items-center gap-1.5 text-xs text-ink-on-panel-muted">
-            {icon}
-            {stateLabel(state)}
-            <span className="font-mono text-ink-on-panel">{town.counts[state]}</span>
-          </li>
-        ))}
-      </ul>
+            <ul className="flex flex-wrap gap-x-5 gap-y-2 border-t border-ink-on-panel/15 px-5 py-3 sm:px-6 lg:gap-x-4">
+              {LEGEND.map(({ state, icon }) => (
+                <li key={state} className="flex items-center gap-1.5 text-xs text-ink-on-panel-muted">
+                  {icon}
+                  {stateLabel(state)}
+                  <span className="font-mono text-ink-on-panel">{town.counts[state]}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
     </section>
   );
 }
